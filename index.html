@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Clone · Sign Up / Login to Movies</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Netflix Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background-color: #141414;
+            color: #fff;
+            line-height: 1.4;
+        }
+
+        /* Auth Pages (Login & Register) */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(77deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 100%), 
+                        url('https://placehold.co/1920x1080/1a1a1a/808080?text=Netflix+Background') no-repeat center center / cover;
+            padding: 1rem;
+        }
+
+        .auth-box {
+            background: rgba(0,0,0,0.75);
+            padding: 3rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .auth-box h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+
+        .auth-box input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #333;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .auth-box input::placeholder {
+            color: #8c8c8c;
+        }
+
+        .auth-box button {
+            width: 100%;
+            padding: 1rem;
+            background: #e50914;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 1rem;
+        }
+
+        .auth-box button:hover {
+            background: #f40612;
+        }
+
+        .auth-toggle {
+            margin-top: 1.5rem;
+            color: #b3b3b3;
+            text-align: center;
+        }
+
+        .auth-toggle a {
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-toggle a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-error {
+            color: #e50914;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* Demo link completely removed */
+
+        /* Main App Styles (Netflix landing after login) */
+        #main-app {
+            display: none;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem 4%;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            transition: background 0.3s;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e50914;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-links span {
+            cursor: pointer;
+            transition: color 0.2s;
+            color: #e5e5e5;
+        }
+
+        .nav-links span:hover { 
+            color: #fff; 
+            font-weight: 600;
+        }
+
+        .nav-links span.active {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .right-nav {
+            margin-left: auto;
+            display: flex;
+            gap: 1.8rem;
+            align-items: center;
+        }
+
+        .right-nav i {
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .right-nav i:hover {
+            color: #e50914;
+        }
+
+        .logout-btn {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        .logout-btn:hover {
+            background: #f40612;
+        }
+
+        /* hero content */
+        .hero {
+            background: linear-gradient(77deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 60%, transparent 100%), 
+                        url('https://placehold.co/1920x800/1a1a1a/808080?text=Money+Heist+Backdrop') no-repeat center center / cover;
+            min-height: 85vh;
+            position: relative;
+        }
+
+        .hero-content {
+            padding: 2rem 4% 0;
+            max-width: 800px;
+            margin-top: 8rem;
+        }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .series-badge {
+            background-color: #e50914;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(0,0,0,0.6);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 1rem;
+        }
+
+        .rating .imdb-icon {
+            background: #f5c518;
+            color: black;
+            font-weight: 800;
+            padding: 0 4px;
+            border-radius: 3px;
+            margin-right: 4px;
+        }
+
+        .streams {
+            background: rgba(255,255,255,0.15);
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.95rem;
+        }
+
+        .main-title {
+            font-size: 6rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+            margin: 0.5rem 0 1rem;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.6);
+        }
+
+        .main-title span { display: block; }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0 1.5rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.7rem 2rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .btn-play {
+            background-color: white;
+            color: black;
+        }
+
+        .btn-play:hover { 
+            background-color: rgba(255,255,255,0.8);
+            transform: scale(1.05);
+        }
+
+        .btn-trailer {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+        }
+
+        .btn-trailer:hover { 
+            background-color: rgba(109, 109, 110, 0.9);
+            transform: scale(1.05);
+        }
+
+        .new-week {
+            margin: 2rem 0 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .new-badge {
+            background: #e50914;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .perfection {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .perfection small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #ccc;
+            letter-spacing: 0;
+        }
+
+        /* ROWS */
+        .row-section {
+            padding: 1rem 4%;
+            margin-top: 2rem;
+        }
+
+        .row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .row-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #e5e5e5;
+        }
+
+        .row-header p {
+            color: #b3b3b3;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .row-header p:hover {
+            color: #fff;
+        }
+
+        .card-row {
+            display: flex;
+            gap: 0.8rem;
+            overflow-x: auto;
+            padding: 0.5rem 0 1.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: #5a5a5a #2a2a2a;
+        }
+
+        .card-row::-webkit-scrollbar {
+            height: 8px;
+            background: #2a2a2a;
+        }
+        .card-row::-webkit-scrollbar-thumb {
+            background: #5a5a5a;
+            border-radius: 20px;
+        }
+
+        .card {
+            min-width: 180px;
+            max-width: 200px;
+            background: #1f1f1f;
+            border-radius: 6px;
+            transition: transform 0.3s;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .card-img {
+            width: 100%;
+            aspect-ratio: 2/3;
+            background: linear-gradient(145deg, #3b3b3b, #1a1a1a);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .no-poster-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(229, 9, 20, 0.8);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            width: 80%;
+        }
+
+        .card-footer {
+            padding: 0.7rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: #1f1f1f;
+        }
+
+        .card-footer .year {
+            color: #aaa;
+            font-size: 0.8rem;
+            margin-left: 0.3rem;
+        }
+
+        /* Search section */
+        .search-section {
+            margin: 2rem 4%;
+            padding: 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+        }
+
+        .search-section h3 {
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem 1rem;
+            background: #333;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .search-box input::placeholder {
+            color: #999;
+        }
+
+        .search-box button {
+            padding: 0.8rem 2rem;
+            background: #e50914;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .search-box button:hover {
+            background: #f40612;
+        }
+
+        .search-results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2rem;
+            min-height: 100px;
+        }
+
+        .search-card {
+            width: 150px;
+            background: #1f1f1f;
+            border-radius: 4px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .search-card:hover {
+            transform: scale(1.05);
+        }
+
+        .search-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .search-card-info {
+            padding: 0.5rem;
+        }
+
+        .search-card-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-card-info p {
+            color: #aaa;
+            font-size: 0.8rem;
+        }
+
+        .loading {
+            color: #e50914;
+            text-align: center;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        /* Modal for movie details */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            margin: 2rem auto;
+            background: #1f1f1f;
+            border-radius: 8px;
+            padding: 2rem;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-poster {
+            width: 300px;
+            border-radius: 4px;
+        }
+
+        .modal-info {
+            flex: 1;
+        }
+
+        .modal-info h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-meta {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            color: #aaa;
+        }
+
+        .modal-plot {
+            line-height: 1.6;
+            margin: 1rem 0;
+        }
+
+        .modal-ratings {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .rating-badge {
+            background: #333;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #e50914;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            display: none;
+            z-index: 1001;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        /* Page sections */
+        .page-section {
+            padding: 2rem 4%;
+            min-height: 60vh;
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+
+        /* Hide register page initially */
+        #register-page {
+            display: none;
+        }
+    </style>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <!-- LOGIN PAGE (visible first) -->
+    <div id="login-page" class="auth-container">
+        <div class="auth-box">
+            <h1>Sign In</h1>
+            <!-- Demo link completely removed -->
+            <input type="text" id="login-username" placeholder="Email or phone number" value="">
+            <input type="password" id="login-password" placeholder="Password" value="">
+            <button onclick="handleLogin()">Sign In</button>
+            <div class="auth-toggle">
+                New to Netflix? <a onclick="showRegister()">Sign up now</a>
+            </div>
+            <div id="login-error" class="auth-error"></div>
+        </div>
+    </div>
+
+    <!-- REGISTER PAGE (hidden initially) with Name, Email, Phone, Password -->
+    <div id="register-page" class="auth-container">
+        <div class="auth-box">
+            <h1>Sign Up</h1>
+            <input type="text" id="reg-name" placeholder="Full name" value="">
+            <input type="email" id="reg-email" placeholder="Email" value="">
+            <input type="tel" id="reg-phone" placeholder="Phone number" value="">
+            <input type="password" id="reg-password" placeholder="Password" value="">
+            <button onclick="handleRegister()">Create Account</button>
+            <div class="auth-toggle">
+                Already have an account? <a onclick="showLogin()">Sign in</a>
+            </div>
+            <div id="register-error" class="auth-error"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP (Netflix landing) hidden until login -->
+    <div id="main-app">
+        <!-- Navigation -->
+        <div class="nav">
+            <div class="logo" onclick="navigateTo('home')">NETFLIX</div>
+            <div class="nav-links">
+                <span onclick="navigateTo('home')" id="nav-home">Home</span>
+                <span onclick="navigateTo('tvshows')" id="nav-tvshows">TV Shows</span>
+                <span onclick="navigateTo('movies')" id="nav-movies">Movies</span>
+                <span onclick="navigateTo('newpopular')" id="nav-newpopular">New & Popular</span>
+                <span onclick="navigateTo('mylist')" id="nav-mylist">My List</span>
+            </div>
+            <div class="right-nav">
+                <i class="fas fa-search" onclick="navigateTo('search')"></i>
+                <i class="fas fa-bell" onclick="showToast('🔔 Notifications')"></i>
+                <i class="fas fa-user-circle" onclick="navigateTo('profile')"></i>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Home Page Section -->
+        <div id="home-page" class="page-section active">
+            <!-- Hero Section -->
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="badge-row">
+                        <span class="series-badge">SERIES</span>
+                        <span class="rating"><span class="imdb-icon">IMDb</span> 8.8/10</span>
+                        <span class="streams">28+ Streams</span>
+                    </div>
+                    <div class="main-title">
+                        <span>MONEY</span>
+                        <span>HEIST</span>
+                    </div>
+                    <div class="button-group">
+                        <a href="https://www.netflix.com/title/80192098" target="_blank" class="btn btn-play" onclick="event.stopPropagation()"><i class="fas fa-play"></i> Play</a>
+                        <a href="https://www.youtube.com/results?search_query=money+heist+trailer" target="_blank" class="btn btn-trailer" onclick="event.stopPropagation()"><i class="fas fa-info-circle"></i> Watch Trailer</a>
+                    </div>
+                    <div class="new-week">
+                        <span class="new-badge">New this week</span>
+                        <span class="perfection">
+                            PERFECTION <small>●</small> TRACTION
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Money Heist Series Row -->
+            <div class="row-section">
+                <div class="row-header">
+                    <h2>Money Heist Series</h2>
+                    <p onclick="navigateTo('tvshows')"><i class="fas fa-chevron-right"></i> View all</p>
+                </div>
+                <div class="card-row" id="moneyHeistRow"></div>
+            </div>
+
+            <!-- Trending Now row -->
+            <div class="row-section trending-row">
+                <div class="row-header">
+                    <h2>Trending Now</h2>
+                    <p onclick="navigateTo('movies')"><i class="fas fa-chevron-right"></i> View all</p>
+                </div>
+                <div class="card-row" id="trendingRow"></div>
+            </div>
+
+            <!-- Popular on Netflix -->
+            <div class="row-section">
+                <div class="row-header">
+                    <h2>Popular on Netflix</h2>
+                    <p onclick="navigateTo('movies')"><i class="fas fa-chevron-right"></i> View all</p>
+                </div>
+                <div class="card-row" id="popularRow"></div>
+            </div>
+
+            <!-- Top Rated -->
+            <div class="row-section">
+                <div class="row-header">
+                    <h2>Top Rated</h2>
+                    <p onclick="navigateTo('movies')"><i class="fas fa-chevron-right"></i> View all</p>
+                </div>
+                <div class="card-row" id="topRatedRow"></div>
+            </div>
+
+            <!-- Search Section -->
+            <div class="search-section">
+                <h3><i class="fas fa-search" style="color: #e50914;"></i> Search Movies</h3>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search for any movie...">
+                    <button onclick="searchMovies()"><i class="fas fa-search"></i> Search</button>
+                </div>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </div>
+
+        <!-- TV Shows Page -->
+        <div id="tvshows-page" class="page-section">
+            <h1 class="page-title">TV Shows</h1>
+            <div class="card-row" id="tvShowsRow"></div>
+        </div>
+
+        <!-- Movies Page -->
+        <div id="movies-page" class="page-section">
+            <h1 class="page-title">Movies</h1>
+            <div class="card-row" id="moviesRow"></div>
+        </div>
+
+        <!-- New & Popular Page -->
+        <div id="newpopular-page" class="page-section">
+            <h1 class="page-title">New & Popular</h1>
+            <div class="card-row" id="newPopularRow"></div>
+        </div>
+
+        <!-- My List Page -->
+        <div id="mylist-page" class="page-section">
+            <h1 class="page-title">My List</h1>
+            <div class="card-row" id="myListRow"></div>
+            <p style="text-align: center; margin-top: 2rem; color: #aaa;">Your saved movies will appear here</p>
+        </div>
+
+        <!-- Search Page -->
+        <div id="search-page" class="page-section">
+            <h1 class="page-title">Search Movies</h1>
+            <div class="search-section" style="margin: 0;">
+                <div class="search-box">
+                    <input type="text" id="searchPageInput" placeholder="Search for any movie...">
+                    <button onclick="searchFromPage()"><i class="fas fa-search"></i> Search</button>
+                </div>
+                <div class="search-results" id="searchPageResults"></div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profile-page" class="page-section">
+            <h1 class="page-title">Profile</h1>
+            <div style="background: #1f1f1f; padding: 2rem; border-radius: 8px; max-width: 400px; margin: 0 auto;">
+                <div style="text-align: center;">
+                    <i class="fas fa-user-circle" style="font-size: 5rem; color: #e50914;"></i>
+                    <h2 style="margin: 1rem 0;" id="profile-username">User</h2>
+                    <p style="color: #aaa;">Member since 2024</p>
+                    <button class="btn btn-play" onclick="showToast('📝 Edit profile')" style="margin-top: 1rem; padding: 0.5rem 2rem;">Edit Profile</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movie Details Modal -->
+        <div id="movieModal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+                <div id="modalBody" class="modal-body">
+                    <!-- Content loaded dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast notification -->
+        <div id="toast"></div>
+    </div>
+
+    <script>
+        // ==================== CONFIG ====================
+        const OMDB_API_KEY = 'd395d6f7'; // demo key
+        // Simple in-memory user storage
+        let users = JSON.parse(localStorage.getItem('netflixUsers')) || [];
+        let currentUser = null;
+
+        // ==================== AUTH UI TOGGLE ====================
+        function showRegister() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'flex';
+        }
+
+        function showLogin() {
+            document.getElementById('register-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+        }
+
+        // DEMO LINK FUNCTION REMOVED
+
+        // ==================== REGISTER (with Name, Email, Phone, Password) ====================
+        function handleRegister() {
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+
+            if (!name || !email || !phone || !password) {
+                document.getElementById('register-error').textContent = 'All fields are required';
+                return;
+            }
+
+            // Basic email format check
+            if (!email.includes('@') || !email.includes('.')) {
+                document.getElementById('register-error').textContent = 'Please enter a valid email';
+                return;
+            }
+
+            // Basic phone check (just not empty)
+            if (phone.length < 5) {
+                document.getElementById('register-error').textContent = 'Please enter a valid phone number';
+                return;
+            }
+
+            // Check if user already exists (by email or phone)
+            const existing = users.find(u => u.email === email || u.phone === phone);
+            if (existing) {
+                document.getElementById('register-error').textContent = 'Email or phone already registered. Please sign in.';
+                return;
+            }
+
+            // Save new user with all fields
+            const newUser = { name, email, phone, password };
+            users.push(newUser);
+            localStorage.setItem('netflixUsers', JSON.stringify(users));
+
+            // Show success message (green)
+            document.getElementById('register-error').style.color = '#4caf50';
+            document.getElementById('register-error').textContent = 'Account created! Redirecting to login...';
+            
+            // Clear register form
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-phone').value = '';
+            document.getElementById('reg-password').value = '';
+
+            // Redirect to login after 1.5 seconds
+            setTimeout(() => {
+                showLogin();
+                document.getElementById('register-error').style.color = '#e50914'; // reset color
+                document.getElementById('register-error').textContent = '';
+            }, 1500);
+        }
+
+        // ==================== LOGIN (accepts email or phone) ====================
+        function handleLogin() {
+            const loginField = document.getElementById('login-username').value.trim(); // can be email or phone
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!loginField || !password) {
+                document.getElementById('login-error').textContent = 'Please enter both fields';
+                return;
+            }
+
+            // DEMO ACCOUNT REMOVED - only registered users can log in
+            const user = users.find(u => (u.email === loginField || u.phone === loginField) && u.password === password);
+            if (!user) {
+                document.getElementById('login-error').textContent = 'Invalid credentials';
+                return;
+            }
+            currentUser = user;
+
+            // Hide auth pages, show main app
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+
+            // Set profile name (use name if available, else email prefix)
+            document.getElementById('profile-username').textContent = currentUser.name || currentUser.email.split('@')[0];
+
+            // Initialize Netflix content
+            initializeApp();
+
+            showToast(`✅ Welcome, ${currentUser.name || currentUser.email}!`);
+        }
+
+        // ==================== LOGOUT ====================
+        function logout() {
+            // Show login page, hide main app
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+            document.getElementById('register-page').style.display = 'none';
+            // Clear any error messages
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('register-error').textContent = '';
+            // Clear login fields
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+        }
+
+        // ==================== MOVIE DATA & RENDERING ====================
+        const moneyHeistMovies = [
+            { name: 'Money Heist Part 1', year: '2017', imdbId: 'tt6468322', searchQuery: 'Money Heist' },
+            { name: 'Money Heist Part 2', year: '2018', imdbId: 'tt6468322', searchQuery: 'Money Heist' },
+            { name: 'Money Heist Part 3', year: '2019', imdbId: 'tt6468322', searchQuery: 'Money Heist' },
+            { name: 'Money Heist Part 4', year: '2020', imdbId: 'tt6468322', searchQuery: 'Money Heist' },
+            { name: 'Money Heist Part 5', year: '2021', imdbId: 'tt6468322', searchQuery: 'Money Heist' },
+            { name: 'Money Heist: The Phenomenon', year: '2020', imdbId: 'tt1636683', searchQuery: 'Money Heist Phenomenon' }
+        ];
+
+        const trendingMovies = [
+            { name: 'Pathan', imdbId: 'tt12844910', searchQuery: 'Pathan' },
+            { name: 'Peaky Blinders', imdbId: 'tt2442560', searchQuery: 'Peaky Blinders' },
+            { name: 'Shadow', imdbId: 'tt1553656', searchQuery: 'Shadow' },
+            { name: 'Beast', imdbId: 'tt9570182', searchQuery: 'Beast' },
+            { name: '1917', imdbId: 'tt8579674', searchQuery: '1917' },
+            { name: 'John Wick 4', imdbId: 'tt10366206', searchQuery: 'John Wick 4' }
+        ];
+
+        // ==================== LOAD CONTENT ====================
+        function loadMoneyHeistSeries() {
+            const row = document.getElementById('moneyHeistRow');
+            row.innerHTML = '';
+            moneyHeistMovies.forEach((movie, index) => {
+                fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(movie.searchQuery)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.Response === "True" && data.Search && data.Search[0]) {
+                            return fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${data.Search[0].imdbID}`)
+                                .then(res => res.json())
+                                .then(details => {
+                                    const card = createMovieCard(details, `${movie.name}`, movie.year);
+                                    row.appendChild(card);
+                                });
+                        } else {
+                            row.appendChild(createPlaceholderCard(movie.name, movie.year));
+                        }
+                    })
+                    .catch(() => row.appendChild(createPlaceholderCard(movie.name, movie.year)));
+            });
+        }
+
+        function loadTrendingMovies() {
+            const trendingRow = document.getElementById('trendingRow');
+            trendingRow.innerHTML = '';
+            trendingMovies.forEach(movie => {
+                fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${movie.imdbId}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.Response === "True") {
+                            trendingRow.appendChild(createMovieCard(data, movie.name, data.Year));
+                        } else {
+                            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(movie.searchQuery)}`)
+                                .then(res => res.json())
+                                .then(searchData => {
+                                    if (searchData.Response === "True" && searchData.Search?.[0]) {
+                                        fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${searchData.Search[0].imdbID}`)
+                                            .then(res => res.json())
+                                            .then(details => {
+                                                trendingRow.appendChild(createMovieCard(details, movie.name, details.Year));
+                                            });
+                                    } else {
+                                        trendingRow.appendChild(createPlaceholderCard(movie.name, '2023'));
+                                    }
+                                });
+                        }
+                    })
+                    .catch(() => trendingRow.appendChild(createPlaceholderCard(movie.name, '2023')));
+            });
+        }
+
+        function loadPopularMovies() {
+            const popularQueries = ['inception', 'dark knight', 'interstellar', 'avengers', 'joker', 'godfather'];
+            const popularRow = document.getElementById('popularRow');
+            popularRow.innerHTML = '';
+            popularQueries.forEach(query => {
+                fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${query}&type=movie`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.Response === "True" && data.Search?.[0]) {
+                            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${data.Search[0].imdbID}`)
+                                .then(res => res.json())
+                                .then(details => {
+                                    popularRow.appendChild(createMovieCard(details, details.Title, details.Year));
+                                });
+                        }
+                    });
+            });
+        }
+
+        function loadTopRatedMovies() {
+            const topRatedQueries = ['shawshank', 'godfather', 'dark knight', 'pulp fiction', 'fight club', 'forrest gump'];
+            const topRatedRow = document.getElementById('topRatedRow');
+            topRatedRow.innerHTML = '';
+            topRatedQueries.forEach(query => {
+                fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${query}&type=movie`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.Response === "True" && data.Search?.[0]) {
+                            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${data.Search[0].imdbID}`)
+                                .then(res => res.json())
+                                .then(details => {
+                                    topRatedRow.appendChild(createMovieCard(details, details.Title, details.Year));
+                                });
+                        }
+                    });
+            });
+        }
+
+        function loadTVShows() {
+            const tvShows = ['breaking bad', 'game of thrones', 'dark', 'chernobyl', 'stranger things', 'the crown'];
+            const tvShowsRow = document.getElementById('tvShowsRow');
+            tvShowsRow.innerHTML = '';
+            tvShows.forEach(show => {
+                fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(show)}&type=series`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.Response === "True" && data.Search?.[0]) {
+                            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${data.Search[0].imdbID}`)
+                                .then(res => res.json())
+                                .then(details => {
+                                    tvShowsRow.appendChild(createMovieCard(details, details.Title, details.Year));
+                                });
+                        }
+                    });
+            });
+        }
+
+        function loadMovies() {
+            const movies = ['shawshank', 'godfather', 'dark knight', 'pulp fiction', 'inception', 'matrix'];
+            const moviesRow = document.getElementById('moviesRow');
+            moviesRow.innerHTML = '';
+            movies.forEach(movie => {
+                fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${movie}&type=movie`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.Response === "True" && data.Search?.[0]) {
+                            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${data.Search[0].imdbID}`)
+                                .then(res => res.json())
+                                .then(details => {
+                                    moviesRow.appendChild(createMovieCard(details, details.Title, details.Year));
+                                });
+                        }
+                    });
+            });
+        }
+
+        function loadNewPopular() {
+            const newPopularQueries = ['oppenheimer', 'barbie', 'killers of the flower moon', 'napoleon', 'aquaman', 'wonka'];
+            const newPopularRow = document.getElementById('newPopularRow');
+            newPopularRow.innerHTML = '';
+            newPopularQueries.forEach(query => {
+                fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(query)}&type=movie`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.Response === "True" && data.Search?.[0]) {
+                            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${data.Search[0].imdbID}`)
+                                .then(res => res.json())
+                                .then(details => {
+                                    newPopularRow.appendChild(createMovieCard(details, details.Title, details.Year));
+                                });
+                        }
+                    });
+            });
+        }
+
+        function createMovieCard(movie, customTitle, customYear) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.onclick = () => searchMovieDetails(movie.imdbID || movie.imdbId);
+            const poster = movie.Poster && movie.Poster !== 'N/A' ? movie.Poster : '';
+            const title = customTitle || movie.Title;
+            const year = customYear || movie.Year;
+            if (poster) {
+                card.innerHTML = `<div class="card-img" style="background-image: url('${poster}');"></div><div class="card-footer">${title} <span class="year">${year}</span></div>`;
+            } else {
+                card.innerHTML = `<div class="card-img" style="background: linear-gradient(145deg, #3b3b3b, #1a1a1a);"><div class="no-poster-badge">No poster</div></div><div class="card-footer">${title} <span class="year">${year}</span></div>`;
+            }
+            return card;
+        }
+
+        function createPlaceholderCard(title, year) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.onclick = () => showToast(`📽️ ${title} (${year})`);
+            card.innerHTML = `<div class="card-img" style="background: linear-gradient(145deg, #3b3b3b, #1a1a1a);"><div class="no-poster-badge">No poster</div></div><div class="card-footer">${title} <span class="year">${year}</span></div>`;
+            return card;
+        }
+
+        // ==================== MOVIE DETAILS MODAL ====================
+        function searchMovieDetails(imdbId) {
+            if (!imdbId) return;
+            openModal();
+            document.getElementById('modalBody').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Loading...</div>';
+            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${imdbId}&plot=full`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.Response === "True") displayMovieDetails(data);
+                    else document.getElementById('modalBody').innerHTML = '<div class="loading">Not available</div>';
+                })
+                .catch(() => document.getElementById('modalBody').innerHTML = '<div class="loading">Error</div>');
+        }
+
+        function displayMovieDetails(movie) {
+            const poster = movie.Poster && movie.Poster !== 'N/A' ? movie.Poster : '';
+            let ratingsHtml = '';
+            (movie.Ratings || []).forEach(r => ratingsHtml += `<span class="rating-badge">${r.Source}: ${r.Value}</span>`);
+            if (!ratingsHtml) ratingsHtml = `<span class="rating-badge">IMDb: ${movie.imdbRating || 'N/A'}</span>`;
+
+            const posterHtml = poster ? `<img src="${poster}" alt="${movie.Title}" class="modal-poster">` :
+                `<div style="width:300px;height:450px;background:linear-gradient(145deg,#3b3b3b,#1a1a1a);display:flex;align-items:center;justify-content:center;border-radius:8px;"><span style="color:#aaa;">No poster</span></div>`;
+
+            document.getElementById('modalBody').innerHTML = `
+                ${posterHtml}
+                <div class="modal-info">
+                    <h2>${movie.Title} (${movie.Year})</h2>
+                    <div class="modal-meta"><span>${movie.Rated || 'N/A'}</span><span>${movie.Runtime || 'N/A'}</span><span>${movie.Genre || 'N/A'}</span></div>
+                    <div class="modal-plot">${movie.Plot || 'No plot available.'}</div>
+                    <div><strong>Director:</strong> ${movie.Director || 'N/A'}</div>
+                    <div><strong>Cast:</strong> ${movie.Actors || 'N/A'}</div>
+                    <div style="margin:1rem 0;"><strong>Awards:</strong> ${movie.Awards || 'N/A'}</div>
+                    <div class="modal-ratings">${ratingsHtml}</div>
+                    <div style="margin-top:2rem;">
+                        <a href="https://www.netflix.com/search?q=${encodeURIComponent(movie.Title)}" target="_blank" class="btn btn-play" style="padding:0.5rem 1.5rem;font-size:1rem;">▶ Watch</a>
+                        <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(movie.Title)}+trailer" target="_blank" class="btn btn-trailer" style="padding:0.5rem 1.5rem;font-size:1rem;margin-left:1rem;">🎬 Trailer</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== SEARCH FUNCTIONS ====================
+        function searchMovies() {
+            const q = document.getElementById('searchInput').value.trim();
+            if (!q) return showToast('Enter search term');
+            document.getElementById('searchResults').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Searching...</div>';
+            performSearch(q, 'searchResults');
+        }
+
+        function searchFromPage() {
+            const q = document.getElementById('searchPageInput').value.trim();
+            if (!q) return showToast('Enter search term');
+            document.getElementById('searchPageResults').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Searching...</div>';
+            performSearch(q, 'searchPageResults');
+        }
+
+        function performSearch(query, containerId) {
+            fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(query)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const resultsDiv = document.getElementById(containerId);
+                    if (data.Response === "True" && data.Search) {
+                        resultsDiv.innerHTML = '';
+                        data.Search.slice(0,10).forEach(m => {
+                            const card = document.createElement('div');
+                            card.className = 'search-card';
+                            card.onclick = () => searchMovieDetails(m.imdbID);
+                            const poster = m.Poster !== 'N/A' ? m.Poster : '';
+                            card.innerHTML = poster ? 
+                                `<img src="${poster}" alt="${m.Title}"><div class="search-card-info"><h4>${m.Title}</h4><p>${m.Year}</p></div>` :
+                                `<div style="width:100%;height:200px;background:#333;display:flex;align-items:center;justify-content:center;"><span style="color:#aaa;">No poster</span></div><div class="search-card-info"><h4>${m.Title}</h4><p>${m.Year}</p></div>`;
+                            resultsDiv.appendChild(card);
+                        });
+                    } else {
+                        resultsDiv.innerHTML = '<div class="loading">No results</div>';
+                    }
+                })
+                .catch(() => document.getElementById(containerId).innerHTML = '<div class="loading">Error</div>');
+        }
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(page) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`${page}-page`).classList.add('active');
+            document.querySelectorAll('.nav-links span').forEach(l => l.classList.remove('active'));
+            document.getElementById(`nav-${page}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (page === 'newpopular') loadNewPopular();
+            else if (page === 'tvshows') loadTVShows();
+            else if (page === 'movies') loadMovies();
+        }
+
+        function openModal() { document.getElementById('movieModal').style.display = 'block'; document.body.style.overflow = 'hidden'; }
+        function closeModal() { document.getElementById('movieModal').style.display = 'none'; document.body.style.overflow = 'auto'; }
+        window.onclick = e => { if (e.target == document.getElementById('movieModal')) closeModal(); };
+        window.onscroll = function() {
+            const nav = document.querySelector('.nav');
+            nav.style.background = window.scrollY > 50 ? '#141414' : 'linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%)';
+        };
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2000);
+        }
+
+        function initializeApp() {
+            loadMoneyHeistSeries();
+            loadTrendingMovies();
+            loadPopularMovies();
+            loadTopRatedMovies();
+            loadNewPopular();
+            loadTVShows();
+            loadMovies();
+        }
+
+        // Start with login page visible
+        document.getElementById('login-page').style.display = 'flex';
+        document.getElementById('register-page').style.display = 'none';
+        document.getElementById('main-app').style.display = 'none';
+
+        // NO DEMO USER PRELOADED - users must register
+        // Optionally clear any existing demo data if needed
+        // users = users.filter(u => u.email !== 'demo@netflix.com'); // uncomment to remove demo if present
+        // localStorage.setItem('netflixUsers', JSON.stringify(users));
+    </script>
+</body>
+</html>
